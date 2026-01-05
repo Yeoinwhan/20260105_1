@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ToDo — Today</title>
+  <style>
+    :root{
+      --bg1:#0ea5e9;
+      --bg2:#8b5cf6;
+      --card:#0b1220cc;
+      --card2:#0b122099;
+      --text:#e5e7eb;
+      --muted:#94a3b8;
+      --line:#ffffff20;
+      --accent:#22c55e;
+      --danger:#ef4444;
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Apple SD Gothic Neo, Noto Sans KR, "Helvetica Neue", Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(255,255,255,.18), transparent 55%),
+        radial-gradient(900px 600px at 85% 20%, rgba(255,255,255,.12), transparent 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+    }
+
+    .wrap{
+      width:min(920px, 100%);
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:18px;
+    }
+    @media (max-width: 860px){
+      .wrap{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      border:1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow:hidden;
+    }
+
+    .header{
+      padding:22px 22px 12px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .title{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .title h1{
+      margin:0;
+      font-size:22px;
+      letter-spacing:.2px;
+    }
+    .title p{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .badge{
+      font-size:12px;
+      color:#ffffffd9;
+      padding:8px 10px;
+      border-radius: 999px;
+      border:1px solid var(--line);
+      background: linear-gradient(135deg, rgba(34,197,94,.25), rgba(14,165,233,.15));
+      white-space:nowrap;
+    }
+
+    .content{ padding: 0 22px 22px; }
+
+    .composer{
+      display:flex;
+      gap:10px;
+      margin-top:10px;
+    }
+    .input{
+      flex:1;
+      height:44px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:0 12px;
+      outline:none;
+      transition: .2s ease;
+    }
+    .input:focus{
+      border-color: rgba(255,255,255,.35);
+      box-shadow: 0 0 0 4px rgba(255,255,255,.08);
+    }
+
+    .btn{
+      height:44px;
+      padding:0 14px;
+      border:none;
+      border-radius: 12px;
+      color:#0b1220;
+      font-weight:700;
+      cursor:pointer;
+      background: linear-gradient(135deg, #fbbf24, #34d399);
+      box-shadow: 0 10px 25px rgba(0,0,0,.18);
+      transition: transform .08s ease, filter .2s ease;
+      white-space:nowrap;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn:hover{ filter: brightness(1.03); }
+
+    .list{
+      margin:14px 0 0;
+      padding:0;
+      list-style:none;
+      border-top:1px solid var(--line);
+    }
+
+    .item{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:12px 6px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .check{
+      width:18px;
+      height:18px;
+      border-radius: 6px;
+      border:1px solid rgba(255,255,255,.35);
+      background: rgba(255,255,255,.06);
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      flex:0 0 auto;
+    }
+    .check input{ display:none; }
+    .check span{
+      width:10px; height:10px;
+      border-radius:3px;
+      background: transparent;
+      transition: .18s ease;
+    }
+    .check input:checked + span{
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      box-shadow: 0 0 0 4px rgba(34,197,94,.12);
+    }
+
+    .text{
+      flex:1;
+      line-height:1.25;
+      color: var(--text);
+      word-break: break-word;
+      transition: .2s ease;
+    }
+    .done .text{
+      color: rgba(229,231,235,.65);
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-decoration-color: rgba(229,231,235,.55);
+    }
+
+    .del{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color: #ffffffd9;
+      height:34px;
+      padding:0 10px;
+      border-radius: 10px;
+      cursor:pointer;
+      transition:.2s ease;
+      flex:0 0 auto;
+    }
+    .del:hover{
+      border-color: rgba(239,68,68,.55);
+      box-shadow: 0 0 0 4px rgba(239,68,68,.10);
+    }
+
+    .side{
+      padding:22px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .side h2{
+      margin:0;
+      font-size:14px;
+      color:#ffffffd9;
+      letter-spacing:.2px;
+    }
+    .stat{
+      display:flex;
+      gap:10px;
+    }
+    .pill{
+      flex:1;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      padding:12px;
+    }
+    .pill .k{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+    .pill .v{
+      font-size:18px;
+      font-weight:800;
+    }
+    .hint{
+      border-radius: 14px;
+      border:1px dashed rgba(255,255,255,.25);
+      padding:12px;
+      color: rgba(229,231,235,.78);
+      font-size:13px;
+      line-height:1.45;
+    }
+    .footerNote{
+      margin-top:auto;
+      color: rgba(229,231,235,.6);
+      font-size:12px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+    <section class="card">
+      <div class="header">
+        <div class="title">
+          <h1>오늘의 할일</h1>
+          <p id="todayText">—</p>
+        </div>
+        <div class="badge" id="badgeText">0 / 0 완료</div>
+      </div>
+
+      <div class="content">
+        <div class="composer">
+          <input id="todoInput" class="input" type="text" placeholder="할 일을 입력하고 Enter 또는 추가 버튼을 누르세요" />
+          <button id="addBtn" class="btn" type="button">추가</button>
+        </div>
+
+        <ul id="todoList" class="list"></ul>
+      </div>
+    </section>
+
+    <aside class="card side">
+      <h2>요약</h2>
+      <div class="stat">
+        <div class="pill">
+          <div class="k">전체</div>
+          <div class="v" id="totalCnt">0</div>
+        </div>
+        <div class="pill">
+          <div class="k">완료</div>
+          <div class="v" id="doneCnt">0</div>
+        </div>
+      </div>
+
+      <div class="hint">
+        체크하면 <b>삭제선</b>이 적용됩니다.<br/>
+        할 일을 삭제하려면 항목 오른쪽의 <b>삭제</b> 버튼을 누르세요.<br/>
+        입력창에서 <b>Enter</b>로도 추가됩니다.
+      </div>
+
+      <div class="footerNote">Gradient • Glassmorphism • Local 저장 없음(원하시면 추가 가능)</div>
+    </aside>
+  </main>
+
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+
+    const todoInput = $("#todoInput");
+    const addBtn = $("#addBtn");
+    const todoList = $("#todoList");
+    const todayText = $("#todayText");
+
+    const totalCnt = $("#totalCnt");
+    const doneCnt = $("#doneCnt");
+    const badgeText = $("#badgeText");
+
+    const formatKoreanDate = (d) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth()+1).padStart(2,"0");
+      const day = String(d.getDate()).padStart(2,"0");
+      const week = ["일","월","화","수","목","금","토"][d.getDay()];
+      return `${y}.${m}.${day} (${week})`;
+    };
+
+    todayText.textContent = formatKoreanDate(new Date());
+
+    function updateStats(){
+      const items = [...todoList.querySelectorAll("li.item")];
+      const total = items.length;
+      const done = items.filter(li => li.classList.contains("done")).length;
+
+      totalCnt.textContent = total;
+      doneCnt.textContent = done;
+      badgeText.textContent = `${done} / ${total} 완료`;
+    }
+
+    function createItem(text){
+      const li = document.createElement("li");
+      li.className = "item";
+
+      const checkLabel = document.createElement("label");
+      checkLabel.className = "check";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+
+      const box = document.createElement("span");
+
+      checkLabel.appendChild(checkbox);
+      checkLabel.appendChild(box);
+
+      const p = document.createElement("div");
+      p.className = "text";
+      p.textContent = text;
+
+      const del = document.createElement("button");
+      del.className = "del";
+      del.type = "button";
+      del.textContent = "삭제";
+
+      checkbox.addEventListener("change", () => {
+        li.classList.toggle("done", checkbox.checked);
+        updateStats();
+      });
+
+      del.addEventListener("click", () => {
+        li.remove();
+        updateStats();
+      });
+
+      li.appendChild(checkLabel);
+      li.appendChild(p);
+      li.appendChild(del);
+
+      return li;
+    }
+
+    function addTodo(){
+      const value = todoInput.value.trim();
+      if(!value) return;
+
+      todoList.prepend(createItem(value));
+      todoInput.value = "";
+      todoInput.focus();
+      updateStats();
+    }
+
+    addBtn.addEventListener("click", addTodo);
+    todoInput.addEventListener("keydown", (e) => {
+      if(e.key === "Enter") addTodo();
+    });
+
+    // 샘플(원치 않으면 삭제)
+    ["물 2L 마시기", "운동 20분", "오늘 업무 Top3 정리"].forEach(t => {
+      todoList.appendChild(createItem(t));
+    });
+    updateStats();
+  </script>
+</body>
+</html>
